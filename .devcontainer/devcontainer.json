@@ -1,5 +1,5 @@
 {
-	"name": "pss-shopift-order-details-fetcher",
+	"name": "pss-shopify-order-details-fetcher",
 	"build":{
 		"dockerfile": "Dockerfile"
 	},

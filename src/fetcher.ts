@@ -139,7 +139,7 @@ await fs.mkdir(folder);
 for (var key in storage.items) {
     const item = storage.items[key];
     for (let i = 0; i < item.originalImageUrls.length; i++) {
-        const extension = item.originalImageUrls[i].substring(item.originalImageUrls[i].lastIndexOf('.'));
+        const extension = item.originalImageUrls[i].substring(item.originalImageUrls[i].lastIndexOf('.')+1);
         const name = `${key}${item.originalImageUrls.length > 1 ? i : ''}.${extension}`;
 
         const outPath = path.join(folder, name);
