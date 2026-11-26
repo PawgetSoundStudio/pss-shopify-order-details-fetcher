@@ -115,7 +115,7 @@ const storage: Order = {
         const productVariant: any = lineItem["variant"];
         const customAttributes = lineItem["customAttributes"];
         const variantMetafields = productVariant["metafields"]["edges"];
-        const groupAttributes = lineItem["lineItemGroup"]["customAttributes"];
+        const groupAttributes = lineItem["lineItemGroup"] ? lineItem["lineItemGroup"]["customAttributes"] : [];
         return {
             width: stripNonNumbers(getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Width")),
             height: stripNonNumbers(getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Height")),
