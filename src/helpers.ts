@@ -1,28 +1,31 @@
 /**
  * Get the value of an item from an array of {key, value} objects where the object has the specified key.
- * Useful for processing custom arrtibutes and metafields.
+ * Useful for processing custom attributes and metafields.
  */
-export function getRequiredValueForItemWithKey(array: {key: string, value: string}[], key: string): string {
-    var ret = getOptionalValueForItemWithKey(array, key);
+export function getRequiredValueForItemWithKey(arrays: {key: string, value: string}[][], key: string): string {
+    var ret = getOptionalValueForItemWithKey(arrays, key);
     if (ret == undefined)
         throw new Error(`Couldn't find a value for item with key "${key}"!`);
     return ret;
 }
 
-export function getOptionalValueForItemWithKey(array: {key: string, value: string}[], key: string): string | undefined {
-    return array.find(i => i.key == key)?.value;
+export function getOptionalValueForItemWithKey(arrays: {key: string, value: string}[][], key: string): string | undefined {
+    for (const array of arrays) {
+        if (array.findIndex(i => i.key == key) !== -1)
+            return array.find(i => i.key == key)?.value;
+    }
 }
 
 /**
  * Get the list of uploaded image direct URLs from an Uploadly field name.
  */
-export function getUploadlyImagesForFieldName(customAttributes: {key: string, value: string}[], fieldName: string): string[] {
+export function getUploadlyImagesForFieldName(customAttributeArrays: {key: string, value: string}[][], fieldName: string): string[] {
     let flag = true;
     let i = 1;
     let ret: string[] = [];
     while (flag) {
         const testKey = `_${fieldName} ${i} (Direct Link)`;
-        var test = getOptionalValueForItemWithKey(customAttributes,testKey);
+        var test = getOptionalValueForItemWithKey(customAttributeArrays,testKey);
         if (test != undefined) {
             ret.push(test);
             i++;

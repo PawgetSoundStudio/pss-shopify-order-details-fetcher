@@ -60,25 +60,31 @@ const order = await adminApi.request(
                     lineItems(first: 10) {
                         edges {
                             node {
+                            id
+                            title
+                            quantity
+                            variant {
                                 id
-                                title
-                                quantity
-                                variant {
-                                    id
-                                    displayName
-                                    metafields(first: 5, namespace: "custom") {
-                                        edges {
-                                            node {
-                                                id
-                                                key
-                                                value
-                                            }
+                                displayName
+                                metafields(first: 5, namespace: "custom") {
+                                    edges {
+                                        node {
+                                            id
+                                            key
+                                            value
                                         }
                                     }
                                 }
+                            }
+                            customAttributes {
+                                key
+                                value
+                            }
+                            lineItemGroup {
                                 customAttributes {
-                                    key
-                                    value
+                                        key
+                                        value
+                                    }
                                 }
                             }
                         }
@@ -109,24 +115,25 @@ const storage: Order = {
         const productVariant: any = lineItem["variant"];
         const customAttributes = lineItem["customAttributes"];
         const variantMetafields = productVariant["metafields"]["edges"];
+        const groupAttributes = lineItem["lineItemGroup"]["customAttributes"];
         return {
-            width: stripNonNumbers(getRequiredValueForItemWithKey(customAttributes, "Width")),
-            height: stripNonNumbers(getRequiredValueForItemWithKey(customAttributes, "Height")),
+            width: stripNonNumbers(getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Width")),
+            height: stripNonNumbers(getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Height")),
             itemQuantity: lineItem["quantity"],
-            stickerQuantity: getRequiredValueForItemWithKey(customAttributes, "Sticker Count"),
-            originalImageUrls: getUploadlyImagesForFieldName(customAttributes, "Upload Sticker Image"),
+            stickerQuantity: getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Sticker Count"),
+            originalImageUrls: getUploadlyImagesForFieldName([customAttributes, groupAttributes], "Upload Sticker Image"),
             baseMaterial: MaterialType.fromAttribute(lineItem["title"]),
-            laminateMaterial: LaminateType.fromAttribute(getOptionalValueForItemWithKey(customAttributes, "Finish")),
+            laminateMaterial: LaminateType.fromAttribute(getOptionalValueForItemWithKey([customAttributes, groupAttributes], "Finish")),
             // shape: string;
-            borderSize: getRequiredValueForItemWithKey(customAttributes, "Border Size"),
+            borderSize: getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Border Size"),
             // TODO pull tab/accessibility options
-            whiteInkBehaviour: WhiteInkBehaviour.fromAttribute(getOptionalValueForItemWithKey(customAttributes, "White Color")),
-            instructions: getRequiredValueForItemWithKey(customAttributes, "Instructions"),
+            whiteInkBehaviour: WhiteInkBehaviour.fromAttribute(getOptionalValueForItemWithKey([customAttributes, groupAttributes], "White Color")),
+            instructions: getRequiredValueForItemWithKey([customAttributes, groupAttributes], "Instructions"),
             socialMediaPosting: (() => {
-                const str = getOptionalValueForItemWithKey(customAttributes, "Social Media");
+                const str = getOptionalValueForItemWithKey([customAttributes, groupAttributes], "Social Media");
                 return str != undefined && str.length > 0;
              })(),
-            socialMediaHandle: getOptionalValueForItemWithKey(customAttributes, "Social Media Handle"),
+            socialMediaHandle: getOptionalValueForItemWithKey([customAttributes, groupAttributes], "Social Media Handle"),
         } as Item;
     }).reduce((arr, item, i) => ({...arr, [letterFromIndex(i)]: item}), {})
 };
